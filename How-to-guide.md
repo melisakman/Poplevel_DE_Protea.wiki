@@ -2,3 +2,65 @@ Here I will outline the steps I took in our recent paper:
 
 Transcriptome sequencing reveals population differentiation in gene expression linked to functional traits and environmental gradients in South African shrub _Protea repens_" by Akman Melis, Carlson Jane E., Holsinger K., Latimer Andrew M., published in New Phytologist, 2015:
 
+Please read through this wiki page when you are going over the scripts provided in the rep.
+
+Let's start!
+
+## Sample download and merging small files
+
+Genome centers usually deliver your sequences via ftp. Follow the instructions you were given and use mget function to download your files to your server/PC or other means of data storage. 
+
+`mget *.fastq`
+
+These might be in 1 file or multiple to enable faster download process. In order to concatenated these files, I use "cat" comment. One easy way without writing a for loop function is to use "ls" within the folder where you have your samples and than copy that to a text file, put cat at the beginning and finish with "> combined.fastq.gz". Pretty standard.
+
+`cat File1.fastq.gz File2.fastq.gz File3.fastq.gz ... > combined.fastq.gz`
+
+## Quality control and trimming
+
+I this paper I used CLC Genomics Workbench to check the quality of my data and do quality and adapter trimming followed by demultiplexing of my multiplexed libraries. This is a commercial workbench and if you are aiming for a free version of these things here is what you can do:
+
+### Quality control
+
+Use fastqc for quality control. See http://www.bioinformatics.babraham.ac.uk/projects/fastqc/
+
+`fastqc combined.fastq.gz`
+
+This will produce a few files for you to look at. If you are running your scripts on a cluster, you might need to download them to your local computer. You can do this with scp:
+
+`scp username@clustername/folder/combined_fastqc yourLocalFolder`
+
+Simply unzip the folder and open the html document with your favorite browser. Since this is your raw data it might not look perfect, you will have some weird things going on especially at the start (up to 10 bp) which possibly arises from the random hexamers you are using for cDNA synthesis. Never mind these, we will trim them later.
+
+### Quality trimming
+
+I use trimmomatic to trim adapter sequences and low quality reads. Let's first unzip the files. 
+
+`gzip combined.fastq.gz`
+
+and create the adapter file. This is basically a fasta file with your 2 adapter sequences. Looks like this:
+adapters.fa:
+
+`>adapter1
+ATCGATCGATCGATCGATCGAT
+>adapter 2
+TCGATGCATGACTAGATCATAT`
+
+Ok now let's trimm!
+
+`java -jar trimmomatic-0.33.jar SE yourFolder/combined.fastq combined_trimmed.fastq ILLUMINACLIP:adapters.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36`
+
+### Demultiplexing
+
+In case you multiplexed your libraries (and I bet you did), fastx toolkit has a perl script to demultiplex them. See http://hannonlab.cshl.edu/fastx_toolkit/commandline.html#fastx_barcode_splitter_usage
+Please read the instructions and create your barcode sequences. It might come handy to include some keywords in your naming for barcodes such as treatments, populations, sampling day etc. Do not forget to add the specific sample codes. It looks something like this:
+
+`cat combined_trimmed.fastq | fastx_barcode_splitter.pl --bcfile barcodes.txt --bol --prefix Exp1 --suffix .fastq --mismatches 1`
+
+Here you can change a few things such as --bol, --prefix, --mismatches. For more info on options, read the manual.
+
+This will create several files with your barcode names and an additional unmatched file where the program could not find any barcode sequences. When the codes finishes running it will print the number of mapped reads for each barcode. Examine this to see if your samples were evenly sequenced.
+
+Ok, so that was teh free version, lets get back to the methods in the paper.
+
+
