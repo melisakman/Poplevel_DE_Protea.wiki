@@ -2,7 +2,7 @@ Here I will outline the steps I took in our recent paper:
 
 Transcriptome sequencing reveals population differentiation in gene expression linked to functional traits and environmental gradients in South African shrub _Protea repens_" by Akman Melis, Carlson Jane E., Holsinger K., Latimer Andrew M., published in New Phytologist, 2015:
 
-Please read through this wiki page when you are going over the scripts provided in the rep.
+Please read through this wiki page when you are going over the scripts provided in the rep. Please keep in mind that most of the analyses was done on a cluster, not on my laptop, so the scripts I provide here should be modified according to the job submission set up of your local/or mostly non-local cluster.
 
 Let's start!
 
@@ -61,6 +61,23 @@ Here you can change a few things such as --bol, --prefix, --mismatches. For more
 
 This will create several files with your barcode names and an additional unmatched file where the program could not find any barcode sequences. When the codes finishes running it will print the number of mapped reads for each barcode. Examine this to see if your samples were evenly sequenced.
 
-Ok, so that was teh free version, lets get back to the methods in the paper.
+Ok, so that was the free version, let's get back to the methods in the paper.
+
+## De-novo assembly
+
+We used Trinity for the de-novo assembly and CAPS3 to merge the two assemblies created: First from the pop level dataset and second from a single individual sequenced deeper. Details can be found in the paper. Here are the scripts I used.
+
+First I did a digital normalization since the amount of reads I had was too much for trinity to handle. I did the normalization to both of the datasets, here I am giving a general script:
+
+`normalize_by_kmer_coverage.pl --seqType fa --left forward.fasta --right reverse.fasta --pairs_together --PARALLEL_STATS --JM 300G --max_cov 50 --JELLY_CPU 16 --output normalizated`
+
+After normalization the data is ready to be used in de-novo assembly with this script:
+
+`Trinity.pl --seqType fa --left forward.normalized.fa --right reverse_normalized.fa --JM 300G --CPU 16 --output assembly1`
+
+The next step here is to do an abundance estimationa nd filter out the contigs that do not meet our criteria of re-mapping:
+
+`align_and_estimate_abundance.pl --transcripts assembly1/Trinity.fasta --seqType fa --left forward.fasta --right reverse.fasta --est_method RSEM --aln_method bowtie2 --debug --output_dir RSEM --trinity_mode --prep_reference`
+
 
 
