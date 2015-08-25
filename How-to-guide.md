@@ -117,10 +117,15 @@ http://lge.ibi.unicamp.br/Ortho_MCL_UserGuide.txt
 Now let's look at the parts where you analyze your own data starting at step 5: adjusting your peptide bearing fasta files. Here in this study I use 6 including my study species but you can always have more or less species.
 
 `orthomclAdjustFasta Pre my_orthomcl_dir/peptides/Prepens.fa 1
+
 orthomclAdjustFasta Ath my_orthomcl_dir/peptides/Athaliana.fa 1
+
 orthomclAdjustFasta Mtr my_orthomcl_dir/peptides/Mtruncatula.fa 1
+
 orthomclAdjustFasta Osa my_orthomcl_dir/peptides/Osativa.fa 1
+
 orthomclAdjustFasta Ptr my_orthomcl_dir/peptides/Ptrichocarpa.fa 1
+
 orthomclAdjustFasta Sly my_orthomcl_dir/peptides/Slycopersicum.fa 1`
 
 This will create a folder called compliantFasta with the new fasta files in. Now step 6:filtering these fasta files
