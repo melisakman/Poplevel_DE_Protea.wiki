@@ -65,7 +65,7 @@ Ok, so that was the free version, let's get back to the methods in the paper.
 
 ## De-novo assembly
 
-We used Trinity for the de-novo assembly and CAPS3 to merge the two assemblies created: First from the pop level dataset and second from a single individual sequenced deeper. Details can be found in the paper. Here are the scripts I used.
+We used Trinity for the de-novo assembly and CAP3 to merge the two assemblies created: First from the pop level dataset and second from a single individual sequenced deeper. Details can be found in the paper. Here are the scripts I used.
 
 First I did a digital normalization since the amount of reads I had was too much for trinity to handle. I did the normalization to both of the datasets, here I am giving a general script:
 
@@ -79,5 +79,28 @@ The next step here is to do an abundance estimationa nd filter out the contigs t
 
 `align_and_estimate_abundance.pl --transcripts assembly1/Trinity.fasta --seqType fa --left forward.fasta --right reverse.fasta --est_method RSEM --aln_method bowtie2 --debug --output_dir RSEM --trinity_mode --prep_reference`
 
+I created 2 de-novo assemblies by using these scripts and then combined them and used a custom script written by Sonal Singhal and Ke Bi that uses CAP3, blat and cd-hit-est. You can get this script at https://github.com/MVZSEQ/denovoTargetCapturePopGen/blob/master/4-FinalAssembly. After combining and getting rid of the redundancies, now we are ready to annotate our transcriptome assembly.
+
+## Anotation
+
+I used two approaches for annotation. First one, simply blasting the contigs to Arabidopsis EST, was to use the best annotated reference out there to infer functionality of these contigs.
+
+We will first make a database using Arabidopsis ESTs that you can download at TAIR.
+
+`makeblastdb -in TAIR10ArabidopsisESTs -input_type fasta -dbtype nucl -title TAIR10 -out TAIR10`
+
+Now we can map our contigs to Arabidopsis ESTs with this comment: 
+
+`blastn -query combined_assembly_final.fasta -db TAIR10 -word_size 11 -gapopen 5 -gapextend 2 -reward 2 -penalty -3 -template_type coding -template_length 18 -window_size 40 -outfmt "7 qseqid qlen sseqid slen evalue bitscore score length pident nident mismatch positive gapopen gaps" -out combinedtoATESTdb.csv`
+
+This will give you a csv file that you can have a look and see which contigs correspond to which Arabidopsis orthologs. Some contigs will have more than 1 hit, in that case I choose the one with the lowest e-value. And you will also have multiple contigs blasting to the same Arabidopsis ortholog
 
 
+AT nc blast
+Transdecoder
+orthomcl
+bwa-mem
+edgeR
+limma
+WGCNA
+correlations
