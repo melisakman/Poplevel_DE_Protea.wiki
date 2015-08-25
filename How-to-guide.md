@@ -110,13 +110,68 @@ This will create a bunch of files that are intuitive to understand by their name
 
 ## OrthoMcl
 
-We will use the protocols described here for the orthologous group clustering. This can be rather complicated since you will have to create a repisitory with mcl. Do not be intimitated by this all the steps are explained very clearly in their website. If you are to do this on a cluster, do not forget to get help from the admins. They will know what to do.
+We will use the protocols described here for the orthologous group clustering. This can be rather complicated since you will have to create a repisitory with mcl. Do not be intimitated by this all the steps are explained very clearly in their website. If you are to do this on a cluster, do not forget to get help from the admins. They will know what to do. The first 4 steps as explained here were done by our admin on the cluster so I am not going to go into detail since my knowledge will not be sufficient to get you do all these on a cluster and if you choose to run it on your laptop the steps are pretty self-explanatory.  
 
 http://lge.ibi.unicamp.br/Ortho_MCL_UserGuide.txt
 
+Now let's look at the parts where you analyze your own data starting at step 5: adjusting your peptide bearing fasta files. Here in this study I use 6 including my study species but you can always have more or less species.
+
+`orthomclAdjustFasta Pre my_orthomcl_dir/peptides/Prepens.fa 1
+orthomclAdjustFasta Ath my_orthomcl_dir/peptides/Athaliana.fa 1
+orthomclAdjustFasta Mtr my_orthomcl_dir/peptides/Mtruncatula.fa 1
+orthomclAdjustFasta Osa my_orthomcl_dir/peptides/Osativa.fa 1
+orthomclAdjustFasta Ptr my_orthomcl_dir/peptides/Ptrichocarpa.fa 1
+orthomclAdjustFasta Sly my_orthomcl_dir/peptides/Slycopersicum.fa 1`
+
+This will create a folder called compliantFasta with the new fasta files in. Now step 6:filtering these fasta files
+for length and presence of stop codons.
+
+`orthomclFilterFasta my_orthomcl_dir/compliantFasta/ 30 60`
+
+This will create two fasta files called goodProteins.fasta and poorProteins.fasta. We will be using the goodProteins.fasta file for BLASTing them to each other. step 7:All-v-all BLAST. First we need to create a database as we do whenever we wanted use blast.
+
+`makeblastdb -in goodProteins.fasta -input_type fasta -dbtype prot -title all_goodpeptides -out all_goodpeptides`
+
+`blastall -p blastp -i my_orthomcl_dir/compliantFasta/goodProteins.fasta -d  all_goodpeptides -m 8 -e 1e-10 -v 100000 -b 100000 -a 64 -o my_orthomcl_dir/blast/blastpallresults`
+
+Now step 8 that uses the blast results and creates another file that can be used in the clustering by this script:
+
+`orthomclBlastParser my_orthomcl_dir/blast/blastpallresults_uniq my_orthomcl_dir/compliantFasta/ >> my_orthomcl_dir/similarSequences.txt`
 
 
-bwa-mem
+
+Step 9: Load blast to the database by:
+
+`orthomclLoadBlast my_orthomcl_dir/orthomcl.config my_orthomcl_dir/similarSequences.txt`
+
+Step 10: finding orthologous pairs by:
+
+`orthomclPairs my_orthomcl_dir/orthomcl.config my_orthomcl_dir/Pairs.log cleanup=no`
+
+This step will take the most time.
+
+Step 11: Dump pairs by:
+
+`orthomclDumpPairsFiles my_orthomcl_dir/orthomcl.config`
+
+Step 12: Mcl clustering the orthologous groups by:
+
+`mcl my_orthomcl_dir/mclInput --abc -I 1.5 -o my_orthomcl_dir/mclOutput`
+
+Step 13: Finally the last step to form your orthologous groups by:
+
+`orthomclMclToGroups OrtGr_ 1 < mclOutput > groups.txt`
+
+This will give you a single file with the contigs or genes in each orthologous group. Have a a look at the file. Now we want to know how many of these orthologous groups are shared between our species. I used a custom code to do that that is in the rep called name2orthGr.py
+
+
+
+
+
+I did not go into detail on this part (OrthoMcl) since it is clear on their website but I should admit that I had the most trouble trying to run all of these with mcl. So if you encounter problems, do not give up or send me an e-mail.
+
+
+bwamem
 edgeR
 limma
 WGCNA
