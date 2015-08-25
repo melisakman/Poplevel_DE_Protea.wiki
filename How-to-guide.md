@@ -93,11 +93,22 @@ Now we can map our contigs to Arabidopsis ESTs with this comment:
 
 `blastn -query combined_assembly_final.fasta -db TAIR10 -word_size 11 -gapopen 5 -gapextend 2 -reward 2 -penalty -3 -template_type coding -template_length 18 -window_size 40 -outfmt "7 qseqid qlen sseqid slen evalue bitscore score length pident nident mismatch positive gapopen gaps" -out combinedtoATESTdb.csv`
 
-This will give you a csv file that you can have a look and see which contigs correspond to which Arabidopsis orthologs. Some contigs will have more than 1 hit, in that case I choose the one with the lowest e-value. And you will also have multiple contigs blasting to the same Arabidopsis ortholog
+This will give you a csv file that you can have a look and see which contigs correspond to which Arabidopsis orthologs. Some contigs will have more than 1 hit, in that case I choose the one with the lowest e-value. And you will also have multiple contigs blasting to the same Arabidopsis ortholog. That's kind of inevitable since your non-model de-novo transcriptome assemly will hold big gene groups that look alike, or you will still have some redundancies since you cannot have a perfect de-novo assembly without a reference genome. Even if you do, you will observe similar patterns.
+
+Now let's try to test how comprehensive this assembly is. One thing we can do is to check how many of the ultra conserved orthologs you will get. You can simply check the presence of Arabidopsis orthologs in your dataset from this paper:
+Kozik A, Matvienko M, Kozik I, Van Leeuwen H, Van Deynze A, Michelmore R 2008. Eukaryotic ultra conserved orthologs and estimation of gene capture In EST libraries. Plant and Animal Genomes Conference. P6.
+
+Or another thing we can do is to check how many orthologous groups we get in the assembly by comparing it to several other plant species that are sequenced. To do that we will use this program called OrthoMcl, but first we need to translate our nucleotide sequences to amino acids. We wil use transdecoder for this, that is a prohram within the whole great Trinity package.
+
+http://transdecoder.github.io/
+
+We will use the below script to do that:
+
+`trinity-plugins/transdecoder/TransDecoder  -t combined_assembly_final.fasta --reuse --workdir transdecoder/  -m 60 --CPU 16 --MPI`
+
+This will create a bunch of files that are intuitive to understand by their names. We will be using the fasta file that is called longest_orfs.pep for the ortholous peptide clustering with OrthoMcl.
 
 
-AT nc blast
-Transdecoder
 orthomcl
 bwa-mem
 edgeR
