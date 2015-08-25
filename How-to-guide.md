@@ -106,10 +106,16 @@ We will use the below script to do that:
 
 `trinity-plugins/transdecoder/TransDecoder  -t combined_assembly_final.fasta --reuse --workdir transdecoder/  -m 60 --CPU 16 --MPI`
 
-This will create a bunch of files that are intuitive to understand by their names. We will be using the fasta file that is called longest_orfs.pep for the ortholous peptide clustering with OrthoMcl.
+This will create a bunch of files that are intuitive to understand by their names. We will be using the fasta file that is called combined_assembly_final.fasta.transdecoder.pep for the ortholous peptide clustering with OrthoMcl.
+
+## OrthoMcl
+
+We will use the protocols described here for the orthologous group clustering. This can be rather complicated since you will have to create a repisitory with mcl. Do not be intimitated by this all the steps are explained very clearly in their website. If you are to do this on a cluster, do not forget to get help from the admins. They will know what to do.
+
+http://lge.ibi.unicamp.br/Ortho_MCL_UserGuide.txt
 
 
-orthomcl
+
 bwa-mem
 edgeR
 limma
