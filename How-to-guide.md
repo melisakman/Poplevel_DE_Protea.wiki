@@ -81,7 +81,7 @@ The next step here is to do an abundance estimationa nd filter out the contigs t
 
 I created 2 de-novo assemblies by using these scripts and then combined them and used a custom script written by Sonal Singhal and Ke Bi that uses CAP3, blat and cd-hit-est. You can get this script at https://github.com/MVZSEQ/denovoTargetCapturePopGen/blob/master/4-FinalAssembly. After combining and getting rid of the redundancies, now we are ready to annotate our transcriptome assembly.
 
-## Anotation
+## Annotation
 
 I used two approaches for annotation. First one, simply blasting the contigs to Arabidopsis EST, was to use the best annotated reference out there to infer functionality of these contigs.
 
@@ -108,7 +108,7 @@ We will use the below script to do that:
 
 This will create a bunch of files that are intuitive to understand by their names. We will be using the fasta file that is called combined_assembly_final.fasta.transdecoder.pep for the ortholous peptide clustering with OrthoMcl.
 
-## OrthoMcl
+## OrthoMCL
 
 We will use the protocols described here for the orthologous group clustering. This can be rather complicated since you will have to create a repisitory with mcl. Do not be intimitated by this all the steps are explained very clearly in their website. If you are to do this on a cluster, do not forget to get help from the admins. They will know what to do. The first 4 steps as explained here were done by our admin on the cluster so I am not going to go into detail since my knowledge will not be sufficient to get you do all these on a cluster and if you choose to run it on your laptop the steps are pretty self-explanatory.  
 
