@@ -173,10 +173,41 @@ This will give you a single file with the contigs or genes in each orthologous g
 
 
 
-I did not go into detail on this part (OrthoMcl) since it is clear on their website but I should admit that I had the most trouble trying to run all of these with mcl. So if you encounter problems, do not give up or send me an e-mail.
+I did not go into detail on this part (OrthoMcl) since it is clear on their website but I should admit that I had the most trouble trying to run all of these with mcl. So if you encounter problems, do not give up and send me an e-mail. Ok now the annotation is ready and we jnow that we have a good transcriptome since we get many ultra conserved orthologs and orthologous groups with all the species we compared our species to, we can start the differential expression analysis first by mapping our reads to the transcriptome.
+
+##Mapping the reads to the transcriptome with BWA-mem
+
+I use bwa-mem because it is fast and accurate. Have a look at the manual for details:
+http://bio-bwa.sourceforge.net/bwa.shtml
+Other people use bowtie or bwa and they all work fine. As any other mapping we will first create an index. These are the scripts for running bwa-mem:
+
+`bwa index -p assembly -a is combined_assembly_final.fasta`
+
+This creates the index.
+
+`bwa mem -t 64 -p -P -a assembly sample1.fastq > sample1.sam`
+
+Now this maps your individual sample1.fastq to the index assembly and produces the sam file that includes the mapping results. For more about sam files, please see:
+http://samtools.sourceforge.net/
+
+This is a very useful website with many codes that will be helpful to you now or later. Now by using these tools we will filter and sort this sam file.
+
+`samtools view -bS -F 0x0100 sample1.sam | samtools sort -m 30000000000 - sample1_sorted`
+
+By doing this we changed the sam file into a bam file, which is yet another file format that is readable by text editors. But do not open it with text editors, because they are usually large. But rather go to teh terminal and have a look at it with "less".
+
+The next thing to do is to convert this bam file to a sam file and 
+
+`samtools view -h sample1_sorted.bam > sample1_sorted.sam`
+
+Now this file can be used to count the reads and produce our count data for differential gene expression analysis.
 
 
-bwamem
+ 
+
+
+
+
 edgeR
 limma
 WGCNA
