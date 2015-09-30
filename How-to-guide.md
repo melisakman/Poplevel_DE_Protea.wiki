@@ -194,21 +194,40 @@ This is a very useful website with many codes that will be helpful to you now or
 
 `samtools view -bS -F 0x0100 sample1.sam | samtools sort -m 30000000000 - sample1_sorted`
 
-By doing this we changed the sam file into a bam file, which is yet another file format that is readable by text editors. But do not open it with text editors, because they are usually large. But rather go to teh terminal and have a look at it with "less".
+By doing this we excluded the multiple alignments and also changed the sam file into a bam file, which is yet another file format that is readable by text editors. But do not open it with text editors, because they are usually large. But rather go to the terminal and have a look at it with "less" and "tail".
 
-The next thing to do is to convert this bam file to a sam file and 
+The next thing to do is to convert this bam file to a sam file: 
 
 `samtools view -h sample1_sorted.bam > sample1_sorted.sam`
 
 Now this file can be used to count the reads and produce our count data for differential gene expression analysis.
+
+I used the custom script countexpression.py I got from Simple Fool's guide here:
+
+https://github.com/DeWitP/SFG/tree/master/scripts
+
+'countxpression.py 20 20 summarystats.txt sample1_sorted.sam'
+
+Do this for all your samples and you will see that there will be a text file for each of your sam file. Then you can combine these with another script from the same site: ParseExpression2BigTable.py
+
+Now to run this script, you need a file with your contig names.
+
+'ParseExpression2BigTable.py contigNames.txt combinedReads.txt *.txt'
+
+This will produce your dataset that you can start using in your DE analyses.
+
+##DE analyses
+
+I am not going to go into detail on the DE analysis but the R script is there in the repository. 
+
+##WGCNA
+
+Same for the WGCNA. The manual is pretty explanatory so have a look at that and my script. 
+
+
 
 
  
 
 
 
-
-edgeR
-limma
-WGCNA
-correlations
