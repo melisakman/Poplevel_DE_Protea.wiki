@@ -218,11 +218,11 @@ This will produce your dataset that you can start using in your DE analyses.
 
 ##DE analyses
 
-I am not going to go into detail on the DE analysis but the R script is there in the repository. 
+I am not going to go into detail on the DE analysis, I will rather put the R script in the repository in a couple of days after cleaning the script and editing the comments. 
 
 ##WGCNA
 
-Same for the WGCNA. The manual is pretty explanatory so have a look at that and my script. 
+Same for the WGCNA. The manual is pretty explanatory so have a look at that and my script (I will upload after cleaning and making the comments clear). 
 
 
 
